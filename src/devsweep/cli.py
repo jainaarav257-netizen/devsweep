@@ -66,15 +66,9 @@ def _print_table(findings: list[Finding]) -> None:
         print(f"\nTotal reclaimable: {human_size(total)} across {len(findings)} directories")
         return
 
-    table = Table(show_lines=False)
-    table.add_column("#", justify="right")
-    table.add_column("Size", justify="right")
-    table.add_column("Ecosystem")
-    table.add_column("Last activity")
-    table.add_column("Path")
-    table.add_column("Regenerate with", style="dim")
-    for i, f in enumerate(findings, start=1):
-        table.add_row(
+    headers = ["#", "Size", "Ecosystem", "Last activity", "Path", "Regenerate with"]
+    rows = [
+        (
             str(i),
             human_size(f.size_bytes),
             f.ecosystem,
@@ -82,10 +76,33 @@ def _print_table(findings: list[Finding]) -> None:
             str(f.path),
             f.regen_hint,
         )
+        for i, f in enumerate(findings, start=1)
+    ]
+
+    table = Table(show_lines=False)
+    table.add_column("#", justify="right")
+    table.add_column("Size", justify="right")
+    table.add_column("Ecosystem")
+    table.add_column("Last activity")
+    table.add_column("Path")
+    table.add_column("Regenerate with", style="dim")
+    for row in rows:
+        table.add_row(*row)
+
     # When stdout isn't a real terminal (piped, redirected, or captured by
-    # tests) fall back to a generous fixed width so long paths render on a
-    # single line instead of being wrapped unpredictably.
-    console = Console() if sys.stdout.isatty() else Console(width=200)
+    # tests) fall back to a width sized to fit every column's widest cell so
+    # long paths render on a single line instead of being wrapped or
+    # truncated mid-word.
+    if sys.stdout.isatty():
+        console = Console()
+    else:
+        column_widths = [
+            max(len(header), *(len(row[col]) for row in rows))
+            for col, header in enumerate(headers)
+        ]
+        # 3 chars of padding/border per column, plus 1 for the outer border.
+        needed_width = sum(column_widths) + 3 * len(headers) + 1
+        console = Console(width=max(200, needed_width))
     console.print(table)
     total = sum(f.size_bytes for f in findings)
     console.print(
