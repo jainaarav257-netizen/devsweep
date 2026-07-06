@@ -1,0 +1,65 @@
+[build-system]
+requires = ["hatchling"]
+build-backend = "hatchling.build"
+
+[project]
+name = "devsweep"
+version = "0.1.0"
+description = "Find and safely reclaim disk space from regenerable build, dependency, and cache directories across many language ecosystems."
+readme = "README.md"
+license = "MIT"
+requires-python = ">=3.9"
+authors = [{ name = "devsweep contributors" }]
+keywords = ["cli", "disk-space", "cleanup", "node_modules", "cache", "developer-tools", "devops"]
+classifiers = [
+  "Environment :: Console",
+  "Intended Audience :: Developers",
+  "License :: OSI Approved :: MIT License",
+  "Operating System :: OS Independent",
+  "Programming Language :: Python :: 3",
+  "Programming Language :: Python :: 3.9",
+  "Programming Language :: Python :: 3.10",
+  "Programming Language :: Python :: 3.11",
+  "Programming Language :: Python :: 3.12",
+  "Topic :: System :: Filesystems",
+  "Topic :: Utilities",
+]
+dependencies = [
+  "rich>=13.0",
+]
+
+[project.optional-dependencies]
+dev = [
+  "pytest>=7.0",
+  "ruff>=0.4",
+  "mypy>=1.8",
+]
+
+[project.urls]
+Homepage = "https://github.com/jainaarav257-netizen/devsweep"
+Issues = "https://github.com/jainaarav257-netizen/devsweep/issues"
+
+[project.scripts]
+devsweep = "devsweep.cli:main"
+
+[tool.hatch.build.targets.wheel]
+packages = ["src/devsweep"]
+
+[tool.ruff]
+line-length = 100
+target-version = "py39"
+
+[tool.ruff.lint]
+select = ["E", "F", "I", "UP", "B"]
+
+[tool.ruff.lint.isort]
+known-first-party = ["devsweep"]
+
+[tool.mypy]
+python_version = "3.9"
+ignore_missing_imports = true
+warn_unused_ignores = true
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+pythonpath = ["src"]
